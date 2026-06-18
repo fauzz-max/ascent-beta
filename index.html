@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ascent</title>
+
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'DM Sans',sans-serif;
+    font-weight:500;
+}
+
+body{
+    background:#fff;
+    color:#272727;
+}
+
+.container{
+    max-width:800px;
+    margin:auto;
+    padding:30px 20px;
+}
+
+.logo{
+    text-align:center;
+    margin-top:60px;
+}
+
+.logo h1{
+    font-size:54px;
+    font-weight:800;
+    letter-spacing:-2px;
+}
+
+.logo p{
+    color:#777;
+    margin-top:8px;
+}
+
+.chat{
+    margin-top:40px;
+    padding-bottom:120px;
+}
+
+.msg{
+    background:#F7F7F8;
+    border:1px solid #ECECEC;
+    padding:18px;
+    border-radius:20px;
+    margin-bottom:14px;
+    line-height:1.6;
+    white-space: pre-line;
+}
+
+.user{
+    background:#fff;
+}
+
+.ai-title{
+    font-size:12px;
+    color:#777;
+    margin-bottom:8px;
+    text-transform:uppercase;
+    font-weight:700;
+}
+
+.input-bar{
+    position:fixed;
+    bottom:20px;
+    left:50%;
+    transform:translateX(-50%);
+    width:min(800px,95%);
+}
+
+.box{
+    display:flex;
+    gap:10px;
+    background:#F7F7F8;
+    border:1px solid #E5E5E5;
+    border-radius:30px;
+    padding:10px;
+}
+
+input{
+    flex:1;
+    border:none;
+    outline:none;
+    background:transparent;
+    font-size:16px;
+    padding:10px;
+    font-weight:500;
+}
+
+button{
+    width:48px;
+    height:48px;
+    border:none;
+    border-radius:50%;
+    background:#272727;
+    color:white;
+    font-size:18px;
+    cursor:pointer;
+}
+
+.loading{
+    opacity:0.6;
+    font-style:italic;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">
+        <h1>Ascent</h1>
+        <p>Your AI Growth Companion</p>
+    </div>
+
+    <div class="chat" id="chat"></div>
+
+</div>
+
+<div class="input-bar">
+
+    <div class="box">
+
+        <input id="input" placeholder="What do you want to improve?">
+
+        <button onclick="send()">↑</button>
+
+    </div>
+
+</div>
+
+
+<script>
+async function send() {
+    const input = document.getElementById("input");
+    const chat = document.getElementById("chat");
+
+    const text = input.value.trim();
+    if (!text) return;
+
+    // user message
+    chat.innerHTML += `
+        <div class="msg user">${text}</div>
+    `;
+
+    input.value = "";
+
+    // loading
+    const loading = document.createElement("div");
+    loading.className = "msg loading";
+    loading.innerText = "Ascent is thinking...";
+    chat.appendChild(loading);
+
+    try {
+        const res = await fetch("http://localhost:3001/chat", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ message: text })
+        });
+
+        const data = await res.json();
+
+        loading.remove();
+
+        chat.innerHTML += `
+            <div class="msg">
+                <div class="ai-title">ASCENT</div>
+                ${data.reply}
+            </div>
+        `;
+
+        window.scrollTo(0, document.body.scrollHeight);
+
+    } catch (err) {
+        loading.innerText = "Error connecting to AI";
+        console.error(err);
+    }
+}
+
+// Enter to send
+document.getElementById("input").addEventListener("keydown", function(e) {
+    if (e.key === "Enter") send();
+});
+</script>
+
+</body>
+</html>
